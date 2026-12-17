@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitCheck — Atur Lemari, Temukan Gaya, Tampil Percaya Diri</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF6F0',
+            'cream-dark': '#F1E9DD',
+            mocha: '#8C6345',
+            'mocha-dark': '#6E4B32',
+            espresso: '#2C221E',
+            'espresso-muted': '#766153',
+            success: '#34A853',
+          },
+          boxShadow: {
+            soft: '0 8px 30px rgba(44, 34, 30, 0.06)',
+            card: '0 4px 16px rgba(44, 34, 30, 0.05)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #FAF6F0;
+      color: #2C221E;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF6F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D6C7B7;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-cream text-espresso flex flex-col">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none px-2 sm:px-0"></div>
+
+  <!-- MODAL: VERIFIKASI AKUN BERHASIL -->
+  <div id="modal-signup-success" class="fixed inset-0 z-50 hidden items-center justify-center bg-espresso/40 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-soft fade-in">
+      <div class="w-16 h-16 rounded-full bg-success/15 text-success flex items-center justify-center mx-auto mb-5 text-3xl">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <h3 class="text-2xl font-bold text-espresso mb-2">Akun Berhasil Dibuat</h3>
+      <p class="text-sm text-espresso-muted mb-7">
+        Data Anda telah diverifikasi oleh sistem. Silakan lanjut ke halaman login untuk mulai menata lemari digital Anda.
+      </p>
+      <button onclick="goToLoginFromModal()" class="w-full py-3.5 px-6 rounded-2xl bg-mocha hover:bg-mocha-dark text-white font-semibold transition shadow-card active:scale-[0.99]">
+        Lanjut ke Login
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: BERI NAMA & SIMPAN OUTFIT FAVORIT -->
+  <div id="modal-save-outfit" class="fixed inset-0 z-50 hidden items-center justify-center bg-espresso/40 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl p-7 max-w-md w-full shadow-soft fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xl font-bold text-espresso">Simpan ke Favorit</h3>
+        <button onclick="closeSaveOutfitModal()" class="w-8 h-8 rounded-full bg-cream text-espresso-muted hover:bg-cream-dark flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-xs text-espresso-muted mb-4">
+        Beri nama kombinasi outfit pilihanmu untuk aktivitas <strong id="modal-outfit-activity" class="text-mocha">Casual</strong>.
+      </p>
+      <form onsubmit="confirmSaveOutfit(event)" class="space-y-4">
+        <div>
+          <label for="outfit-name-input" class="block text-xs font-semibold text-espresso uppercase tracking-wider mb-1.5">Nama Outfit</label>
+          <input id="outfit-name-input" type="text" required placeholder="Contoh: Gaya Ngopi Santai"
+            class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/10 focus:border-mocha focus:ring-2 focus:ring-mocha/20 outline-none text-sm transition" />
+        </div>
+        <div class="flex gap-2.5 pt-1">
+          <button type="button" onclick="closeSaveOutfitModal()" class="flex-1 py-3 px-4 rounded-2xl bg-cream-dark hover:bg-cream text-espresso font-semibold text-sm transition">
+            Batal
+          </button>
+          <button type="submit" class="flex-1 py-3 px-4 rounded-2xl bg-mocha hover:bg-mocha-dark text-white font-semibold text-sm transition shadow-card">
+            Simpan Outfit
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: OUTFIT DISIMPAN SUKSES -->
+  <div id="modal-favorite-saved" class="fixed inset-0 z-50 hidden items-center justify-center bg-espresso/40 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-soft fade-in">
+      <div class="w-16 h-16 rounded-full bg-success/15 text-success flex items-center justify-center mx-auto mb-5 text-3xl">
+        <i class="fa-solid fa-heart"></i>
+      </div>
+      <h3 class="text-2xl font-bold text-espresso mb-2">Outfit Disimpan!</h3>
+      <p class="text-sm text-espresso-muted mb-7">
+        Kombinasi outfit pilihanmu sudah tersimpan di <strong>My Favorites</strong>.
+      </p>
+      <div class="flex flex-col gap-2.5">
+        <button onclick="closeFavoriteModalAndNavigate('favorites')" class="w-full py-3.5 px-6 rounded-2xl bg-mocha hover:bg-mocha-dark text-white font-semibold transition active:scale-[0.99]">
+          Lihat Favorit
+        </button>
+        <button onclick="closeFavoriteModalAndNavigate('discover')" class="w-full py-3 px-6 rounded-2xl bg-cream-dark hover:bg-cream text-espresso font-medium transition">
+          Susun Outfit Lain
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 1. SPLASH / LANDING PAGE                                  -->
+  <!-- ========================================================= -->
+  <section id="view-welcome" class="min-h-screen flex items-center justify-center p-4 sm:p-8 fade-in">
+    <div class="w-full max-w-md bg-white rounded-[2rem] shadow-soft border border-espresso/5 p-8 sm:p-10 text-center relative overflow-hidden">
+      <div class="absolute -top-12 -right-12 w-36 h-36 bg-cream-dark rounded-full opacity-70 pointer-events-none"></div>
+      <div class="absolute -bottom-10 -left-10 w-28 h-28 bg-mocha/10 rounded-full pointer-events-none"></div>
+
+      <div class="relative z-10">
+        <div class="w-20 h-20 rounded-3xl bg-mocha text-white flex items-center justify-center mx-auto mb-6 shadow-card text-4xl font-extrabold tracking-tight">
+          F
+        </div>
+        <h1 class="text-4xl font-extrabold tracking-tight text-espresso mb-2">FitCheck</h1>
+        <p class="text-mocha font-semibold text-sm tracking-wide uppercase mb-3">
+          Atur Lemari, Temukan Gaya, Tampil Percaya Diri
+        </p>
+        <p class="text-espresso-muted text-sm leading-relaxed mb-8">
+          Kelola seluruh koleksi pakaianmu secara digital dan padu padankan outfit harianmu dengan mudah sesuai aktivitas.
+        </p>
+
+        <div class="flex items-center justify-center gap-3 mb-9">
+          <span class="w-8 h-8 rounded-xl bg-[#E8A5B8] shadow-sm border border-white"></span>
+          <span class="w-8 h-8 rounded-xl bg-[#8C6345] shadow-sm border border-white"></span>
+          <span class="w-8 h-8 rounded-xl bg-[#6B9AC4] shadow-sm border border-white"></span>
+          <span class="w-8 h-8 rounded-xl bg-[#D9C7B2] shadow-sm border border-white"></span>
+        </div>
+
+        <button onclick="navigate('login')" class="w-full py-4 px-6 rounded-2xl bg-mocha hover:bg-mocha-dark text-white font-semibold text-base shadow-card transition active:scale-[0.99] flex items-center justify-center gap-2">
+          <span>Mulai Sekarang</span>
+          <i class="fa-solid fa-arrow-right text-sm"></i>
+        </button>
+
+        <p class="mt-5 text-xs text-espresso-muted">
+          Belum punya akun?
+          <button onclick="navigate('signup')" class="text-mocha font-semibold hover:underline ml-1">Daftar Sekarang</button>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 2. SIGN UP                                                -->
+  <!-- ========================================================= -->
+  <section id="view-signup" class="hidden min-h-screen flex items-center justify-center p-4 sm:p-8 fade-in">
+    <div class="w-full max-w-md bg-white rounded-[2rem] shadow-soft border border-espresso/5 p-8 sm:p-10">
+      <div class="text-center mb-7">
+        <div class="w-12 h-12 rounded-2xl bg-mocha text-white flex items-center justify-center mx-auto mb-4 text-xl font-extrabold shadow-sm">
+          F
+        </div>
+        <h2 class="text-2xl font-bold text-espresso">Create Account</h2>
+        <p class="text-sm text-espresso-muted mt-1">Buat akun FitCheck untuk memulai lemari digitalmu</p>
+      </div>
+
+      <form id="form-signup" onsubmit="handleSignUp(event)" class="space-y-4">
+        <div>
+          <label for="signup-name" class="block text-xs font-semibold text-espresso uppercase tracking-wider mb-1.5">Nama Lengkap</label>
+          <input id="signup-name" type="text" required placeholder="Contoh: Alifa Rahma"
+            class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/10 focus:border-mocha focus:ring-2 focus:ring-mocha/20 outline-none text-sm transition" />
+        </div>
+        <div>
+          <label for="signup-email" class="block text-xs font-semibold text-espresso uppercase tracking-wider mb-1.5">Email</label>
+          <input id="signup-email" type="email" required placeholder="alifa@fitcheck.com"
+            class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/10 focus:border-mocha focus:ring-2 focus:ring-mocha/20 outline-none text-sm transition" />
+        </div>
+        <div>
+          <label for="signup-password" class="block text-xs font-semibold text-espresso uppercase tracking-wider mb-1.5">Password</label>
+          <input id="signup-password" type="password" required minlength="6" placeholder="Minimal 6 karakter"
+            class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/10 focus:border-mocha focus:ring-2 focus:ring-mocha/20 outline-none text-sm transition" />
+        </div>
+
+        <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-mocha hover:bg-mocha-dark text-white font-semibold transition shadow-card active:scale-[0.99] mt-2">
+          Daftar Sekarang
+        </button>
+      </form>
+
+      <div class="mt-6 text-center text-sm text-espresso-muted">
+        Sudah punya akun?
+        <button onclick="navigate('login')" class="text-mocha font-semibold hover:underline ml-1">Login</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 3. LOGIN                                                  -->
+  <!-- ========================================================= -->
+  <section id="view-login" class="hidden min-h-screen flex items-center justify-center p-4 sm:p-8 fade-in">
+    <div class="w-full max-w-md bg-white rounded-[2rem] shadow-soft border border-espresso/5 p-8 sm:p-10">
+      <div class="text-center mb-7">
+        <div class="w-12 h-12 rounded-2xl bg-mocha text-white flex items-center justify-center mx-auto mb-4 text-xl font-extrabold shadow-sm">
+          F
+        </div>
+        <h2 class="text-2xl font-bold text-espresso">Welcome Back!</h2>
+        <p class="text-sm text-espresso-muted mt-1">Login untuk melihat lemari dan outfit favoritmu</p>
+      </div>
+
+      <div id="login-error" class="hidden mb-4 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium flex items-center gap-2.5">
+        <i class="fa-solid fa-circle-exclamation text-base"></i>
+        <span id="login-error-text">Email atau password tidak valid.</span>
+      </div>
+
+      <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label for="login-email" class="block text-xs font-semibold text-espresso uppercase tracking-wider mb-1.5">Email</label>
+          <input id="login-email" type="email" required placeholder="Masukkan email Anda"
+            class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/10 focus:border-mocha focus:ring-2 focus:ring-mocha/20 outline-none text-sm transition" />
+        </div>
+        <div>
+          <label for="login-password" class="block text-xs font-semibold text-espresso uppercase tracking-wider mb-1.5">Password</label>
+          <input id="login-password" type="password" required placeholder="Masukkan password Anda"
+            class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/10 focus:border-mocha focus:ring-2 focus:ring-mocha/20 outline-none text-sm transition" />
+        </div>
+
+        <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-mocha hover:bg-mocha-dark text-white font-semibold transition shadow-card active:scale-[0.99] mt-2">
+          Login
+        </button>
+      </form>
+
+      <div class="mt-5 p-3 rounded-2xl bg-cream border border-espresso/5 text-center">
+        <p class="text-[11px] text-espresso-muted">
+          Akun demo siap pakai:
+          <button type="button" onclick="fillDemoLogin()" class="font-semibold text-mocha hover:underline ml-1">
+            alifa@fitcheck.com / 123456
+          </button>
+        </p>
+      </div>
+
+      <div class="mt-6 text-center text-sm text-espresso-muted">
+        Belum punya akun?
+        <button onclick="navigate('signup')" class="text-mocha font-semibold hover:underline ml-1">Daftar Sekarang</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- MAIN APP SHELL                                            -->
+  <!-- ========================================================= -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col md:flex-row">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="hidden md:flex md:flex-col w-64 bg-white border-r border-espresso/5 p-6 sticky top-0 h-screen justify-between shrink-0">
+      <div>
+        <button onclick="navigate('dashboard')" class="flex items-center gap-3 mb-9 text-left group">
+          <div class="w-10 h-10 rounded-xl bg-mocha text-white flex items-center justify-center font-extrabold text-lg shadow-sm group-hover:bg-mocha-dark transition">
+            F
+          </div>
+          <div>
+            <div class="font-extrabold text-lg leading-none text-espresso">FitCheck</div>
+            <div class="text-[11px] text-espresso-muted mt-0.5">Digital Closet</div>
+          </div>
+        </button>
+
+        <nav class="space-y-1.5" aria-label="Main Navigation">
+          <button data-nav="dashboard" onclick="navigate('dashboard')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition">
+            <i class="fa-solid fa-house w-5 text-center"></i>
+            <span>Beranda</span>
+          </button>
+          <button data-nav="closet" onclick="navigate('closet')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition">
+            <i class="fa-solid fa-shirt w-5 text-center"></i>
+            <span>Digital Closet</span>
+          </button>
+          <button data-nav="add-clothes" onclick="navigate('add-clothes')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition">
+            <i class="fa-solid fa-circle-plus w-5 text-center"></i>
+            <span>Tambah Pakaian</span>
+          </button>
+          <button data-nav="discover" onclick="navigate('discover')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition">
+            <i class="fa-solid fa-layer-group w-5 text-center"></i>
+            <span>Padu Padan Outfit</span>
+          </button>
+          <button data-nav="favorites" onclick="navigate('favorites')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition">
+            <i class="fa-solid fa-heart w-5 text-center"></i>
+            <span>My Favorites</span>
+          </button>
+          <button data-nav="profile" onclick="navigate('profile')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition">
+            <i class="fa-solid fa-user w-5 text-center"></i>
+            <span>My Profile</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="pt-4 border-t border-espresso/10">
+        <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-cream mb-3">
+          <div id="sidebar-avatar" class="w-9 h-9 rounded-full bg-mocha text-white flex items-center justify-center font-bold text-sm shrink-0">A</div>
+          <div class="min-w-0">
+            <div id="sidebar-user-name" class="text-sm font-semibold text-espresso truncate">Alifa Rahma</div>
+            <div id="sidebar-user-email" class="text-[11px] text-espresso-muted truncate">alifa@fitcheck.com</div>
+          </div>
+        </div>
+        <button onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-2xl text-xs font-semibold text-red-600 hover:bg-red-50 transition">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MOBILE HEADER -->
+    <header class="md:hidden sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-espresso/5 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigate('dashboard')">
+        <div class="w-8 h-8 rounded-xl bg-mocha text-white flex items-center justify-center font-extrabold text-sm">F</div>
+        <span class="font-extrabold text-base text-espresso">FitCheck</span>
+      </div>
+      <button onclick="navigate('add-clothes')" class="px-3 py-1.5 rounded-xl bg-mocha text-white text-xs font-semibold flex items-center gap-1.5">
+        <i class="fa-solid fa-plus"></i>
+        <span>Tambah</span>
+      </button>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 p-4 sm:p-6 md:p-10 pb-28 md:pb-10 max-w-5xl w-full mx-auto">
+
+      <!-- ===================================================== -->
+      <!-- 4. BERANDA (DASHBOARD)                                -->
+      <!-- ===================================================== -->
+      <section id="view-dashboard" class="hidden fade-in space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <p class="text-sm text-espresso-muted">Halo, <span id="dash-user-name" class="font-semibold text-espresso">Alifa</span> 👋</p>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-espresso tracking-tight">Beranda FitCheck</h1>
+          </div>
+          <div class="flex items-center gap-2.5 text-xs font-medium">
+            <span class="px-3.5 py-2 rounded-2xl bg-white shadow-card border border-espresso/5 flex items-center gap-2">
+              <i class="fa-solid fa-shirt text-mocha"></i>
+              <span><strong id="stat-clothes-count">0</strong> Pakaian</span>
+            </span>
+            <span class="px-3.5 py-2 rounded-2xl bg-white shadow-card border border-espresso/5 flex items-center gap-2">
+              <i class="fa-solid fa-heart text-mocha"></i>
+              <span><strong id="stat-favorites-count">0</strong> Favorit</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Hero Banner -->
+        <div class="bg-gradient-to-br from-mocha to-mocha-dark rounded-[2rem] p-7 sm:p-9 text-white shadow-soft relative overflow-hidden">
+          <div class="absolute -right-8 -bottom-8 w-44 h-44 rounded-full bg-white/10 pointer-events-none"></div>
+          <div class="absolute right-12 top-6 text-white/15 text-7xl pointer-events-none">
+            <i class="fa-solid fa-layer-group"></i>
+          </div>
+          <div class="relative z-10 max-w-lg">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-[11px] font-semibold uppercase tracking-wider mb-3">
+              Manual Mix &amp; Match
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight mb-2">
+              Susun Gaya Terbaikmu Sendiri
+            </h2>
+            <p class="text-white/85 text-sm leading-relaxed mb-6">
+              Pilih aktivitas harianmu lalu padu padankan langsung atasan, bawahan, outer, sepatu, dan aksesoris dari koleksi Digital Closet kamu.
+            </p>
+            <button onclick="navigate('discover')" class="px-6 py-3 rounded-2xl bg-white text-mocha-dark hover:bg-cream font-bold text-sm shadow-sm transition inline-flex items-center gap-2 active:scale-[0.98]">
+              <i class="fa-solid fa-layer-group"></i>
+              <span>Mulai Padu Padan Outfit</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Menu -->
+        <div>
+          <h3 class="text-base font-bold text-espresso mb-3.5">Menu Utama</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button onclick="navigate('closet')" class="text-left bg-white p-5 rounded-3xl shadow-card border border-espresso/5 hover:border-mocha/40 transition group flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-cream text-mocha flex items-center justify-center text-xl shrink-0 group-hover:bg-mocha group-hover:text-white transition">
+                <i class="fa-solid fa-shirt"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-espresso text-base">Digital Closet</h4>
+                <p class="text-xs text-espresso-muted mt-1 leading-relaxed">Lihat dan atur seluruh koleksi pakaian berdasarkan kategori.</p>
+              </div>
+            </button>
+
+            <button onclick="navigate('add-clothes')" class="text-left bg-white p-5 rounded-3xl shadow-card border border-espresso/5 hover:border-mocha/40 transition group flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-cream text-mocha flex items-center justify-center text-xl shrink-0 group-hover:bg-mocha group-hover:text-white transition">
+                <i class="fa-solid fa-camera"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-espresso text-base">Tambah Pakaian</h4>
+                <p class="text-xs text-espresso-muted mt-1 leading-relaxed">Unggah foto pakaian baru beserta kategori dan tag aktivitasnya.</p>
+              </div>
+            </button>
+
+            <button onclick="navigate('discover')" class="text-left bg-white p-5 rounded-3xl shadow-card border border-espresso/5 hover:border-mocha/40 transition group flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-cream text-mocha flex items-center justify-center text-xl shrink-0 group-hover:bg-mocha group-hover:text-white transition">
+                <i class="fa-solid fa-layer-group"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-espresso text-base">Padu Padan Outfit</h4>
+                <p class="text-xs text-espresso-muted mt-1 leading-relaxed">Mix &amp; Match koleksi pakaian secara manual sesuai aktivitasmu.</p>
+              </div>
+            </button>
+
+            <button onclick="navigate('favorites')" class="text-left bg-white p-5 rounded-3xl shadow-card border border-espresso/5 hover:border-mocha/40 transition group flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-cream text-mocha flex items-center justify-center text-xl shrink-0 group-hover:bg-mocha group-hover:text-white transition">
+                <i class="fa-solid fa-heart"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-espresso text-base">My Favorites</h4>
+                <p class="text-xs text-espresso-muted mt-1 leading-relaxed">Akses cepat ke semua kombinasi outfit favorit yang disimpan.</p>
+              </div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- 5. DIGITAL CLOSET                                     -->
+      <!-- ===================================================== -->
+      <section id="view-closet" class="hidden fade-in space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-espresso">Digital Closet</h1>
+            <p class="text-sm text-espresso-muted">Kelola semua koleksi pakaian pribadimu</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="seedSampleClothes()" class="px-4 py-2.5 rounded-2xl bg-cream-dark hover:bg-espresso/10 text-espresso text-xs font-semibold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-box-open"></i>
+              <span>Isi Contoh Koleksi</span>
+            </button>
+            <button onclick="navigate('add-clothes')" class="px-4 py-2.5 rounded-2xl bg-mocha hover:bg-mocha-dark text-white text-xs font-semibold transition shadow-sm flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i>
+              <span>Tambah Pakaian</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="closet-filters" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+        <div id="closet-empty" class="hidden bg-white rounded-[2rem] border border-dashed border-mocha/40 p-10 sm:p-14 text-center shadow-card">
+          <div class="w-16 h-16 rounded-3xl bg-cream text-mocha flex items-center justify-center mx-auto mb-4 text-3xl">
+            <i class="fa-solid fa-shirt"></i>
+          </div>
+          <h3 class="text-xl font-bold text-espresso mb-2">Lemari digitalmu masih kosong</h3>
+          <p class="text-sm text-espresso-muted max-w-sm mx-auto mb-6">
+            Tambahkan foto pakaian pertamamu ke Digital Closet agar bisa dipadu padankan menjadi outfit favorit.
+          </p>
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button onclick="navigate('add-clothes')" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-mocha hover:bg-mocha-dark text-white font-semibold text-sm transition shadow-card">
+              + Tambah Pakaian Pertama
+            </button>
+            <button onclick="seedSampleClothes()" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-cream-dark hover:bg-cream text-espresso font-semibold text-sm transition">
+              Isi Contoh Koleksi
+            </button>
+          </div>
+        </div>
+
+        <div id="closet-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- 6. TAMBAH PAKAIAN                                     -->
+      <!-- ===================================================== -->
+      <section id="view-add-clothes" class="hidden fade-in space-y-6">
+        <div class="flex items-center gap-3">
+          <button onclick="navigate('closet')" class="w-10 h-10 rounded-2xl bg-white border border-espresso/10 flex items-center justify-center text-espresso hover:bg-cream-dark transition">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <div>
+            <h1 class="text-2xl font-extrabold text-espresso">Tambah Pakaian</h1>
+            <p class="text-sm text-espresso-muted">Unggah foto, pilih kategori &amp; tag aktivitas pakaian</p>
+          </div>
+        </div>
+
+        <form id="form-add-clothes" onsubmit="handleAddClothes(event)" class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-soft border border-espresso/5 max-w-2xl">
+          <div class="mb-6">
+            <label class="block text-xs font-semibold text-espresso uppercase tracking-wider mb-2">Foto Pakaian</label>
+            <label for="clothes-photo" class="flex flex-col items-center justify-center border-2 border-dashed border-mocha/35 hover:border-mocha rounded-3xl bg-cream/60 p-6 cursor-pointer transition min-h-[180px] relative overflow-hidden">
+              <div id="photo-placeholder" class="text-center">
+                <div class="w-12 h-12 rounded-2xl bg-white text-mocha flex items-center justify-center mx-auto mb-3 shadow-sm text-xl">
+                  <i class="fa-solid fa-cloud-arrow-up"></i>
+                </div>
+                <p class="text-sm font-semibold text-espresso">Klik untuk unggah foto pakaian</p>
+                <p class="text-xs text-espresso-muted mt-1">Format JPG, PNG, atau WEBP</p>
+              </div>
+              <img id="photo-preview" src="" alt="Preview Pakaian" class="hidden max-h-56 w-auto rounded-2xl object-contain shadow-sm" />
+              <input id="clothes-photo" type="file" accept="image/*" class="hidden" onchange="handlePhotoPreview(event)" />
+            </label>
+
+            <div class="mt-3">
+              <p class="text-[11px] font-medium text-espresso-muted mb-2">Atau pilih ilustrasi &amp; warna cepat:</p>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="selectPresetIcon('fa-shirt', '#8C6345', 'Sweater Mocha')" class="px-3 py-1.5 rounded-xl bg-cream border border-espresso/10 hover:border-mocha text-xs font-medium flex items-center gap-1.5">
+                  <span class="w-3 h-3 rounded-full bg-[#8C6345]"></span> Sweater
+                </button>
+                <button type="button" onclick="selectPresetIcon('fa-user-tie', '#6B9AC4', 'Outer Biru')" class="px-3 py-1.5 rounded-xl bg-cream border border-espresso/10 hover:border-mocha text-xs font-medium flex items-center gap-1.5">
+                  <span class="w-3 h-3 rounded-full bg-[#6B9AC4]"></span> Outer
+                </button>
+                <button type="button" onclick="selectPresetIcon('fa-vest', '#E8A5B8', 'Blouse Pastel')" class="px-3 py-1.5 rounded-xl bg-cream border border-espresso/10 hover:border-mocha text-xs font-medium flex items-center gap-1.5">
+                  <span class="w-3 h-3 rounded-full bg-[#E8A5B8]"></span> Blouse
+                </button>
+                <button type="button" onclick="selectPresetIcon('fa-socks', '#2C221E', 'Celana / Rok')" class="px-3 py-1.5 rounded-xl bg-cream border border-espresso/10 hover:border-mocha text-xs font-medium flex items-center gap-1.5">
+                  <span class="w-3 h-3 rounded-full bg-[#2C221E]"></span> Bawahan
+                </button>
+                <button type="button" onclick="selectPresetIcon('fa-shoe-prints', '#A68A64', 'Sepatu')" class="px-3 py-1.5 rounded-xl bg-cream border border-espresso/10 hover:border-mocha text-xs font-medium flex items-center gap-1.5">
+                  <span class="w-3 h-3 rounded-full bg-[#A68A64]"></span> Sepatu
+                </button>
+                <button type="button" onclick="selectPresetIcon('fa-bag-shopping', '#B08968', 'Aksesoris')" class="px-3 py-1.5 rounded-xl bg-cream border border-espresso/10 hover:border-mocha text-xs font-medium flex items-center gap-1.5">
+                  <span class="w-3 h-3 rounded-full bg-[#B08968]"></span> Aksesoris
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+            <div class="sm:col-span-2">
+              <label for="clothes-name" class="block text-xs font-semibold text-espresso uppercase tracking-wider mb-1.5">Nama Pakaian</label>
+              <input id="clothes-name" type="text" required placeholder="Contoh: Brown Knit Sweater"
+                class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/10 focus:border-mocha focus:ring-2 focus:ring-mocha/20 outline-none text-sm transition" />
+            </div>
+
+            <div>
+              <label for="clothes-category" class="block text-xs font-semibold text-espresso uppercase tracking-wider mb-1.5">Kategori</label>
+              <select id="clothes-category" required
+                class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/10 focus:border-mocha focus:ring-2 focus:ring-mocha/20 outline-none text-sm transition">
+                <option value="Atasan">Atasan</option>
+                <option value="Bawahan">Bawahan</option>
+                <option value="Outer">Outer</option>
+                <option value="Sepatu">Sepatu</option>
+                <option value="Aksesoris">Aksesoris</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="clothes-color" class="block text-xs font-semibold text-espresso uppercase tracking-wider mb-1.5">Warna Utama</label>
+              <input id="clothes-color" type="text" required placeholder="Contoh: Cokelat, Putih, Denim"
+                class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/10 focus:border-mocha focus:ring-2 focus:ring-mocha/20 outline-none text-sm transition" />
+            </div>
+          </div>
+
+          <!-- Tag Aktivitas -->
+          <div class="mb-6">
+            <label class="block text-xs font-semibold text-espresso uppercase tracking-wider mb-2">Tag Aktivitas (bisa pilih lebih dari satu)</label>
+            <div class="flex flex-wrap gap-2">
+              <label class="cursor-pointer">
+                <input type="checkbox" name="clothes-activity" value="Casual" checked class="peer hidden" />
+                <span class="inline-block px-4 py-2 rounded-2xl text-xs font-semibold border border-espresso/15 bg-cream text-espresso-muted peer-checked:bg-mocha peer-checked:text-white peer-checked:border-mocha transition">Casual</span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="checkbox" name="clothes-activity" value="College" class="peer hidden" />
+                <span class="inline-block px-4 py-2 rounded-2xl text-xs font-semibold border border-espresso/15 bg-cream text-espresso-muted peer-checked:bg-mocha peer-checked:text-white peer-checked:border-mocha transition">College</span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="checkbox" name="clothes-activity" value="Work" class="peer hidden" />
+                <span class="inline-block px-4 py-2 rounded-2xl text-xs font-semibold border border-espresso/15 bg-cream text-espresso-muted peer-checked:bg-mocha peer-checked:text-white peer-checked:border-mocha transition">Work</span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="checkbox" name="clothes-activity" value="Party" class="peer hidden" />
+                <span class="inline-block px-4 py-2 rounded-2xl text-xs font-semibold border border-espresso/15 bg-cream text-espresso-muted peer-checked:bg-mocha peer-checked:text-white peer-checked:border-mocha transition">Party</span>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-mocha hover:bg-mocha-dark text-white font-semibold transition shadow-card active:scale-[0.99] flex items-center justify-center gap-2">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>Simpan ke Digital Closet</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- 7. DISCOVER / PADU PADAN OUTFIT (MANUAL MIX & MATCH)  -->
+      <!-- ===================================================== -->
+      <section id="view-discover" class="hidden fade-in space-y-6">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-espresso">Padu Padan Outfit</h1>
+          <p class="text-sm text-espresso-muted">Pilih aktivitas lalu susun sendiri kombinasi pakaian dari Digital Closet</p>
+        </div>
+
+        <!-- Step 1: Pilih Aktivitas -->
+        <div class="bg-white rounded-[2rem] p-5 sm:p-6 shadow-soft border border-espresso/5">
+          <h2 class="text-xs font-bold text-espresso uppercase tracking-wider mb-3">1. Pilih Aktivitas / Kebutuhan Outfit</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <button type="button" data-activity="Casual" onclick="selectActivity('Casual')" class="activity-card p-4 rounded-2xl border-2 border-espresso/10 bg-cream/50 hover:border-mocha/50 transition text-center flex flex-col items-center gap-1.5">
+              <div class="w-10 h-10 rounded-xl bg-white text-mocha flex items-center justify-center text-base shadow-sm">
+                <i class="fa-solid fa-mug-hot"></i>
+              </div>
+              <span class="font-bold text-sm text-espresso">Casual</span>
+            </button>
+
+            <button type="button" data-activity="College" onclick="selectActivity('College')" class="activity-card p-4 rounded-2xl border-2 border-espresso/10 bg-cream/50 hover:border-mocha/50 transition text-center flex flex-col items-center gap-1.5">
+              <div class="w-10 h-10 rounded-xl bg-white text-mocha flex items-center justify-center text-base shadow-sm">
+                <i class="fa-solid fa-graduation-cap"></i>
+              </div>
+              <span class="font-bold text-sm text-espresso">College</span>
+            </button>
+
+            <button type="button" data-activity="Work" onclick="selectActivity('Work')" class="activity-card p-4 rounded-2xl border-2 border-espresso/10 bg-cream/50 hover:border-mocha/50 transition text-center flex flex-col items-center gap-1.5">
+              <div class="w-10 h-10 rounded-xl bg-white text-mocha flex items-center justify-center text-base shadow-sm">
+                <i class="fa-solid fa-briefcase"></i>
+              </div>
+              <span class="font-bold text-sm text-espresso">Work</span>
+            </button>
+
+            <button type="button" data-activity="Party" onclick="selectActivity('Party')" class="activity-card p-4 rounded-2xl border-2 border-espresso/10 bg-cream/50 hover:border-mocha/50 transition text-center flex flex-col items-center gap-1.5">
+              <div class="w-10 h-10 rounded-xl bg-white text-mocha flex items-center justify-center text-base shadow-sm">
+                <i class="fa-solid fa-champagne-glasses"></i>
+              </div>
+              <span class="font-bold text-sm text-espresso">Party</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Layout 2 Kolom (Pilih Item vs Preview Kombinasi Outfit Kamu) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Kolom Kiri: Daftar Pakaian Terfilter per Kategori -->
+          <div class="lg:col-span-7 bg-white rounded-[2rem] p-5 sm:p-6 shadow-soft border border-espresso/5 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h2 class="text-xs font-bold text-espresso uppercase tracking-wider">2. Pilih Pakaian dari Digital Closet</h2>
+              <label class="inline-flex items-center gap-2 text-xs text-espresso-muted cursor-pointer">
+                <input id="filter-by-activity-toggle" type="checkbox" checked onchange="renderMixMatchCatalog()" class="accent-mocha rounded" />
+                <span>Filter sesuai aktivitas <strong id="toggle-activity-label" class="text-mocha">Casual</strong></span>
+              </label>
+            </div>
+
+            <!-- Tabs Kategori Mix & Match -->
+            <div id="mixmatch-category-tabs" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+            <!-- Grid Item Pilihan -->
+            <div id="mixmatch-catalog-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+          </div>
+
+          <!-- Kolom Kanan: Preview Kombinasi Outfit Kamu -->
+          <div class="lg:col-span-5 bg-white rounded-[2rem] p-5 sm:p-6 shadow-soft border border-espresso/5 space-y-5 lg:sticky lg:top-6">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-extrabold text-espresso">Kombinasi Outfit Kamu</h2>
+                <p class="text-xs text-espresso-muted">Aktivitas: <strong id="preview-activity-badge" class="text-mocha">Casual</strong></p>
+              </div>
+              <button onclick="resetMixMatch()" class="text-xs font-semibold text-espresso-muted hover:text-red-500 transition">
+                Reset
+              </button>
+            </div>
+
+            <!-- Slots Preview -->
+            <div id="mixmatch-slots" class="space-y-2.5"></div>
+
+            <button onclick="openSaveOutfitModal()" class="w-full py-3.5 px-6 rounded-2xl bg-mocha hover:bg-mocha-dark text-white font-semibold text-sm transition shadow-card active:scale-[0.99] flex items-center justify-center gap-2">
+              <i class="fa-solid fa-heart"></i>
+              <span>Beri Nama &amp; Simpan ke Favorit</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- 8. MY FAVORITES                                       -->
+      <!-- ===================================================== -->
+      <section id="view-favorites" class="hidden fade-in space-y-6">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-espresso">My Favorites</h1>
+          <p class="text-sm text-espresso-muted">Semua kombinasi outfit favorit yang telah kamu simpan</p>
+        </div>
+
+        <div id="favorites-empty" class="hidden bg-white rounded-[2rem] border border-dashed border-mocha/40 p-10 sm:p-14 text-center shadow-card">
+          <div class="w-16 h-16 rounded-3xl bg-cream text-mocha flex items-center justify-center mx-auto mb-4 text-3xl">
+            <i class="fa-regular fa-heart"></i>
+          </div>
+          <h3 class="text-xl font-bold text-espresso mb-2">Belum ada outfit favorit</h3>
+          <p class="text-sm text-espresso-muted max-w-sm mx-auto mb-6">
+            Susun kombinasi pakaianmu sendiri di menu Padu Padan Outfit lalu simpan ke daftar favorit.
+          </p>
+          <button onclick="navigate('discover')" class="px-6 py-3 rounded-2xl bg-mocha hover:bg-mocha-dark text-white font-semibold text-sm transition shadow-card">
+            Mulai Padu Padan
+          </button>
+        </div>
+
+        <div id="favorites-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- 9. MY PROFILE & LOGOUT                                -->
+      <!-- ===================================================== -->
+      <section id="view-profile" class="hidden fade-in space-y-6">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-espresso">My Profile</h1>
+          <p class="text-sm text-espresso-muted">Kelola informasi akun dan preferensimu</p>
+        </div>
+
+        <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-soft border border-espresso/5 max-w-xl">
+          <div class="flex items-center gap-4 mb-7 pb-6 border-b border-espresso/10">
+            <div id="profile-avatar" class="w-16 h-16 rounded-full bg-mocha text-white flex items-center justify-center text-2xl font-extrabold shadow-sm shrink-0">
+              A
+            </div>
+            <div>
+              <h2 id="profile-display-name" class="text-xl font-bold text-espresso">Alifa Rahma</h2>
+              <p id="profile-display-email" class="text-sm text-espresso-muted">alifa@fitcheck.com</p>
+            </div>
+          </div>
+
+          <form id="form-profile" onsubmit="handleUpdateProfile(event)" class="space-y-4">
+            <div>
+              <label for="profile-name" class="block text-xs font-semibold text-espresso uppercase tracking-wider mb-1.5">Nama Lengkap</label>
+              <input id="profile-name" type="text" required
+                class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/10 focus:border-mocha focus:ring-2 focus:ring-mocha/20 outline-none text-sm transition" />
+            </div>
+            <div>
+              <label for="profile-email" class="block text-xs font-semibold text-espresso uppercase tracking-wider mb-1.5">Email</label>
+              <input id="profile-email" type="email" required
+                class="w-full px-4 py-3 rounded-2xl bg-cream border border-espresso/10 focus:border-mocha focus:ring-2 focus:ring-mocha/20 outline-none text-sm transition" />
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row gap-3">
+              <button type="submit" class="flex-1 py-3.5 px-6 rounded-2xl bg-mocha hover:bg-mocha-dark text-white font-semibold transition shadow-card active:scale-[0.99]">
+                Simpan Perubahan
+              </button>
+              <button type="button" onclick="handleLogout()" class="py-3.5 px-6 rounded-2xl bg-red-50 hover:bg-red-100 text-red-600 font-semibold transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-espresso/10 px-2 py-2 flex items-center justify-around">
+      <button data-nav="dashboard" onclick="navigate('dashboard')" class="nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-semibold transition">
+        <i class="fa-solid fa-house text-base"></i>
+        <span>Beranda</span>
+      </button>
+      <button data-nav="closet" onclick="navigate('closet')" class="nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-semibold transition">
+        <i class="fa-solid fa-shirt text-base"></i>
+        <span>Closet</span>
+      </button>
+      <button data-nav="discover" onclick="navigate('discover')" class="nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-semibold transition">
+        <i class="fa-solid fa-layer-group text-base"></i>
+        <span>Padu Padan</span>
+      </button>
+      <button data-nav="favorites" onclick="navigate('favorites')" class="nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-semibold transition">
+        <i class="fa-solid fa-heart text-base"></i>
+        <span>Favorit</span>
+      </button>
+      <button data-nav="profile" onclick="navigate('profile')" class="nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-semibold transition">
+        <i class="fa-solid fa-user text-base"></i>
+        <span>Profil</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT LOGIC & LOCALSTORAGE STATE MANAGEMENT          -->
+  <!-- ========================================================= -->
+  <script>
+    const STORAGE_KEYS = {
+      USERS: 'fitcheck_manual_users_v1',
+      SESSION: 'fitcheck_manual_session_v1',
+      CLOTHES: 'fitcheck_manual_clothes_v1',
+      FAVORITES: 'fitcheck_manual_favorites_v1',
+    };
+
+    const CATEGORIES = ['Semua', 'Atasan', 'Bawahan', 'Outer', 'Sepatu', 'Aksesoris'];
+    const MIXMATCH_SLOTS = ['Atasan', 'Bawahan', 'Outer', 'Sepatu', 'Aksesoris'];
+
+    const SAMPLE_CLOTHES = [
+      { id: 'c1', name: 'Brown Knit Sweater', category: 'Atasan', color: 'Cokelat', activities: ['Casual', 'College'], icon: 'fa-shirt', bg: '#8C6345', image: null },
+      { id: 'c2', name: 'White Basic Shirt', category: 'Atasan', color: 'Putih', activities: ['College', 'Work', 'Casual'], icon: 'fa-shirt', bg: '#9C8F84', image: null },
+      { id: 'c3', name: 'Pastel Pink Blouse', category: 'Atasan', color: 'Pink', activities: ['Casual', 'Party'], icon: 'fa-vest', bg: '#D48FA4', image: null },
+      { id: 'c4', name: 'Blue Denim Jeans', category: 'Bawahan', color: 'Biru Denim', activities: ['Casual', 'College'], icon: 'fa-socks', bg: '#6B9AC4', image: null },
+      { id: 'c5', name: 'Pleated Skirt Espresso', category: 'Bawahan', color: 'Cokelat Tua', activities: ['Work', 'Party', 'College'], icon: 'fa-socks', bg: '#2C221E', image: null },
+      { id: 'c6', name: 'Blazer Cream Classic', category: 'Outer', color: 'Krem', activities: ['Work', 'Party'], icon: 'fa-user-tie', bg: '#C6A98D', image: null },
+      { id: 'c7', name: 'Loafers Warm Tan', category: 'Sepatu', color: 'Tan', activities: ['Casual', 'College', 'Work'], icon: 'fa-shoe-prints', bg: '#A67C52', image: null },
+      { id: 'c8', name: 'Canvas Tote Bag', category: 'Aksesoris', color: 'Krem', activities: ['Casual', 'College', 'Work'], icon: 'fa-bag-shopping', bg: '#B08968', image: null },
+    ];
+
+    let currentView = 'welcome';
+    let currentClosetFilter = 'Semua';
+    let selectedActivity = 'Casual';
+    let mixMatchCategory = 'Atasan';
+    let selectedOutfitSlots = {
+      Atasan: null,
+      Bawahan: null,
+      Outer: null,
+      Sepatu: null,
+      Aksesoris: null,
+    };
+    let pendingPhotoDataUrl = null;
+    let pendingPresetIcon = { icon: 'fa-shirt', bg: '#8C6345' };
+
+    // ---------------------------------------------------------
+    // Storage Helpers
+    // ---------------------------------------------------------
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        showToast('Gagal menyimpan data ke browser.', 'error');
+      }
+    }
+
+    function ensureDemoUser() {
+      const users = loadJSON(STORAGE_KEYS.USERS, []);
+      if (!users.some(u => u.email.toLowerCase() === 'alifa@fitcheck.com')) {
+        users.push({
+          id: 'demo-user-1',
+          name: 'Alifa Rahma',
+          email: 'alifa@fitcheck.com',
+          password: '123456',
+        });
+        saveJSON(STORAGE_KEYS.USERS, users);
+      }
+
+      // Isi contoh pakaian bawaan saat pertama kali akun demo ada
+      const allClothes = loadJSON(STORAGE_KEYS.CLOTHES, {});
+      if (!allClothes['alifa@fitcheck.com']) {
+        allClothes['alifa@fitcheck.com'] = [...SAMPLE_CLOTHES];
+        saveJSON(STORAGE_KEYS.CLOTHES, allClothes);
+      }
+    }
+
+    function getCurrentUser() {
+      return loadJSON(STORAGE_KEYS.SESSION, null);
+    }
+
+    function getUserClothes() {
+      const user = getCurrentUser();
+      if (!user) return [];
+      const all = loadJSON(STORAGE_KEYS.CLOTHES, {});
+      return all[user.email] || [];
+    }
+
+    function setUserClothes(list) {
+      const user = getCurrentUser();
+      if (!user) return;
+      const all = loadJSON(STORAGE_KEYS.CLOTHES, {});
+      all[user.email] = list;
+      saveJSON(STORAGE_KEYS.CLOTHES, all);
+    }
+
+    function getUserFavorites() {
+      const user = getCurrentUser();
+      if (!user) return [];
+      const all = loadJSON(STORAGE_KEYS.FAVORITES, {});
+      return all[user.email] || [];
+    }
+
+    function setUserFavorites(list) {
+      const user = getCurrentUser();
+      if (!user) return;
+      const all = loadJSON(STORAGE_KEYS.FAVORITES, {});
+      all[user.email] = list;
+      saveJSON(STORAGE_KEYS.FAVORITES, all);
+    }
+
+    // ---------------------------------------------------------
+    // Toast Notification
+    // ---------------------------------------------------------
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error' ? 'bg-red-600' : type === 'info' ? 'bg-espresso' : 'bg-success';
+      const iconClass = type === 'error' ? 'fa-circle-exclamation' : type === 'info' ? 'fa-circle-info' : 'fa-circle-check';
+
+      toast.className = `${bgClass} text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-soft flex items-center gap-2.5 pointer-events-auto fade-in`;
+      toast.innerHTML = `<i class="fa-solid ${iconClass} text-sm"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
+
+    // ---------------------------------------------------------
+    // Navigation & View Routing
+    // ---------------------------------------------------------
+    function navigate(viewName) {
+      const authViews = ['welcome', 'login', 'signup'];
+      const isAuthView = authViews.includes(viewName);
+      const user = getCurrentUser();
+
+      if (!isAuthView && !user) viewName = 'login';
+      currentView = viewName;
+
+      authViews.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== viewName);
+      });
+
+      const appShell = document.getElementById('app-shell');
+      if (isAuthView) {
+        appShell.classList.add('hidden');
+      } else {
+        appShell.classList.remove('hidden');
+        ['dashboard', 'closet', 'add-clothes', 'discover', 'favorites', 'profile'].forEach(v => {
+          const el = document.getElementById(`view-${v}`);
+          if (el) el.classList.toggle('hidden', v !== viewName);
+        });
+
+        updateActiveNavButtons(viewName);
+        syncUIForView(viewName);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateActiveNavButtons(viewName) {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold bg-mocha text-white shadow-sm transition'
+          : 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium text-espresso-muted hover:bg-cream hover:text-espresso transition';
+      });
+
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.className = active
+          ? 'nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-bold text-mocha bg-cream transition'
+          : 'nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl text-[10px] font-medium text-espresso-muted transition';
+      });
+    }
+
+    function syncUIForView(viewName) {
+      updateUserInfoDisplays();
+      if (viewName === 'dashboard') {
+        renderDashboardStats();
+      } else if (viewName === 'closet') {
+        renderCloset();
+      } else if (viewName === 'discover') {
+        selectActivity(selectedActivity);
+        renderMixMatchSlots();
+      } else if (viewName === 'favorites') {
+        renderFavorites();
+      } else if (viewName === 'profile') {
+        const user = getCurrentUser();
+        if (user) {
+          document.getElementById('profile-name').value = user.name;
+          document.getElementById('profile-email').value = user.email;
+        }
+      }
+    }
+
+    function updateUserInfoDisplays() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const initial = (user.name || 'U').trim().charAt(0).toUpperCase();
+      document.getElementById('dash-user-name').textContent = user.name.split(' ')[0];
+      document.getElementById('sidebar-avatar').textContent = initial;
+      document.getElementById('sidebar-user-name').textContent = user.name;
+      document.getElementById('sidebar-user-email').textContent = user.email;
+      document.getElementById('profile-avatar').textContent = initial;
+      document.getElementById('profile-display-name').textContent = user.name;
+      document.getElementById('profile-display-email').textContent = user.email;
+    }
+
+    function renderDashboardStats() {
+      document.getElementById('stat-clothes-count').textContent = getUserClothes().length;
+      document.getElementById('stat-favorites-count').textContent = getUserFavorites().length;
+    }
+
+    // ---------------------------------------------------------
+    // Auth Handlers
+    // ---------------------------------------------------------
+    function handleSignUp(event) {
+      event.preventDefault();
+      const name = document.getElementById('signup-name').value.trim();
+      const email = document.getElementById('signup-email').value.trim().toLowerCase();
+      const password = document.getElementById('signup-password').value;
+
+      if (password.length < 6) {
+        showToast('Password minimal 6 karakter.', 'error');
+        return;
+      }
+
+      const users = loadJSON(STORAGE_KEYS.USERS, []);
+      if (users.some(u => u.email.toLowerCase() === email)) {
+        showToast('Email sudah terdaftar. Silakan login.', 'error');
+        return;
+      }
+
+      users.push({ id: 'u-' + Date.now(), name, email, password });
+      saveJSON(STORAGE_KEYS.USERS, users);
+
+      document.getElementById('form-signup').reset();
+      document.getElementById('login-email').value = email;
+      const modal = document.getElementById('modal-signup-success');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function goToLoginFromModal() {
+      const modal = document.getElementById('modal-signup-success');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      navigate('login');
+    }
+
+    function fillDemoLogin() {
+      document.getElementById('login-email').value = 'alifa@fitcheck.com';
+      document.getElementById('login-password').value = '123456';
+      document.getElementById('login-error').classList.add('hidden');
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      const errorBox = document.getElementById('login-error');
+
+      const users = loadJSON(STORAGE_KEYS.USERS, []);
+      const found = users.find(u => u.email.toLowerCase() === email && u.password === password);
+
+      if (!found) {
+        errorBox.classList.remove('hidden');
+        document.getElementById('login-error-text').textContent = 'Akun tidak valid. Periksa kembali email dan password Anda.';
+        return;
+      }
+
+      errorBox.classList.add('hidden');
+      saveJSON(STORAGE_KEYS.SESSION, { id: found.id, name: found.name, email: found.email });
+      showToast(`Selamat datang kembali, ${found.name}!`);
+      navigate('dashboard');
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      resetMixMatch(true);
+      showToast('Anda telah keluar dari FitCheck.', 'info');
+      navigate('login');
+    }
+
+    // ---------------------------------------------------------
+    // Digital Closet
+    // ---------------------------------------------------------
+    function renderCloset() {
+      const filterContainer = document.getElementById('closet-filters');
+      filterContainer.innerHTML = CATEGORIES.map(cat => {
+        const active = cat === currentClosetFilter;
+        return `<button onclick="setClosetFilter('${cat}')" class="px-4 py-2 rounded-2xl text-xs font-semibold whitespace-nowrap transition ${
+          active ? 'bg-mocha text-white shadow-sm' : 'bg-white text-espresso-muted border border-espresso/10 hover:border-mocha/40'
+        }">${cat}</button>`;
+      }).join('');
+
+      const clothes = getUserClothes();
+      const filtered = currentClosetFilter === 'Semua'
+        ? clothes
+        : clothes.filter(item => item.category === currentClosetFilter);
+
+      const emptyEl = document.getElementById('closet-empty');
+      const gridEl = document.getElementById('closet-grid');
+
+      if (clothes.length === 0) {
+        emptyEl.classList.remove('hidden');
+        gridEl.innerHTML = '';
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-8 text-center border border-espresso/5">
+            <p class="text-sm text-espresso-muted">Belum ada pakaian di kategori <strong>${currentClosetFilter}</strong>.</p>
+          </div>
+        `;
+        return;
+      }
+
+      gridEl.innerHTML = filtered.map(item => `
+        <div class="bg-white rounded-3xl overflow-hidden shadow-card border border-espresso/5 flex flex-col group">
+          <div class="aspect-square bg-cream flex items-center justify-center relative overflow-hidden">
+            ${item.image
+              ? `<img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />`
+              : `<div class="w-full h-full flex items-center justify-center text-white text-4xl" style="background-color: ${item.bg || '#8C6345'}">
+                   <i class="fa-solid ${item.icon || 'fa-shirt'}"></i>
+                 </div>`
+            }
+            <button onclick="deleteClothingItem('${item.id}')" title="Hapus pakaian"
+              class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 text-red-500 hover:bg-red-500 hover:text-white flex items-center justify-center text-xs shadow-sm transition opacity-90 sm:opacity-0 sm:group-hover:opacity-100">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+          <div class="p-3.5 flex-1 flex flex-col">
+            <span class="inline-block self-start text-[10px] font-bold uppercase tracking-wider text-mocha bg-cream px-2 py-0.5 rounded-lg mb-1">${item.category}</span>
+            <h4 class="font-bold text-sm text-espresso truncate">${item.name}</h4>
+            <p class="text-xs text-espresso-muted mt-0.5 truncate">${item.color}</p>
+            <div class="flex flex-wrap gap-1 mt-2">
+              ${(item.activities || []).map(act => `<span class="text-[10px] px-2 py-0.5 rounded-md bg-cream-dark text-espresso-muted">${act}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setClosetFilter(category) {
+      currentClosetFilter = category;
+      renderCloset();
+    }
+
+    function seedSampleClothes() {
+      if (getUserClothes().length > 0) {
+        showToast('Koleksi Anda sudah terisi!', 'info');
+        return;
+      }
+      setUserClothes([...SAMPLE_CLOTHES]);
+      showToast('8 contoh pakaian berhasil ditambahkan!');
+      renderCloset();
+      renderDashboardStats();
+    }
+
+    // ---------------------------------------------------------
+    // Tambah Pakaian
+    // ---------------------------------------------------------
+    function handlePhotoPreview(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        pendingPhotoDataUrl = e.target.result;
+        const preview = document.getElementById('photo-preview');
+        const placeholder = document.getElementById('photo-placeholder');
+        preview.src = pendingPhotoDataUrl;
+        preview.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function selectPresetIcon(icon, bg, label) {
+      pendingPhotoDataUrl = null;
+      pendingPresetIcon = { icon, bg };
+      document.getElementById('clothes-photo').value = '';
+      document.getElementById('photo-preview').classList.add('hidden');
+      const placeholder = document.getElementById('photo-placeholder');
+      placeholder.classList.remove('hidden');
+      placeholder.innerHTML = `
+        <div class="w-16 h-16 rounded-2xl text-white flex items-center justify-center mx-auto mb-2 shadow-sm text-2xl" style="background-color: ${bg}">
+          <i class="fa-solid ${icon}"></i>
+        </div>
+        <p class="text-xs font-semibold text-espresso">Ilustrasi dipilih: ${label}</p>
+      `;
+    }
+
+    function handleAddClothes(event) {
+      event.preventDefault();
+      const name = document.getElementById('clothes-name').value.trim();
+      const category = document.getElementById('clothes-category').value;
+      const color = document.getElementById('clothes-color').value.trim();
+      const activities = Array.from(document.querySelectorAll('input[name="clothes-activity"]:checked')).map(cb => cb.value);
+
+      if (activities.length === 0) {
+        showToast('Pilih minimal satu tag aktivitas.', 'error');
+        return;
+      }
+
+      const newItem = {
+        id: 'c-' + Date.now(),
+        name,
+        category,
+        color,
+        activities,
+        image: pendingPhotoDataUrl,
+        icon: pendingPresetIcon.icon,
+        bg: pendingPresetIcon.bg,
+      };
+
+      const clothes = getUserClothes();
+      clothes.unshift(newItem);
+      setUserClothes(clothes);
+
+      document.getElementById('form-add-clothes').reset();
+      pendingPhotoDataUrl = null;
+      pendingPresetIcon = { icon: 'fa-shirt', bg: '#8C6345' };
+      document.getElementById('photo-preview').classList.add('hidden');
+      const placeholder = document.getElementById('photo-placeholder');
+      placeholder.classList.remove('hidden');
+      placeholder.innerHTML = `
+        <div class="w-12 h-12 rounded-2xl bg-white text-mocha flex items-center justify-center mx-auto mb-3 shadow-sm text-xl">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+        </div>
+        <p class="text-sm font-semibold text-espresso">Klik untuk unggah foto pakaian</p>
+        <p class="text-xs text-espresso-muted mt-1">Format JPG, PNG, atau WEBP</p>
+      `;
+
+      showToast(`"${name}" berhasil disimpan ke Digital Closet!`);
+      currentClosetFilter = 'Semua';
+      navigate('closet');
+    }
+
+    function deleteClothingItem(id) {
+      const updated = getUserClothes().filter(item => item.id !== id);
+      setUserClothes(updated);
+      // Hapus juga dari slot preview jika sedang terpilih
+      MIXMATCH_SLOTS.forEach(slot => {
+        if (selectedOutfitSlots[slot] && selectedOutfitSlots[slot].id === id) {
+          selectedOutfitSlots[slot] = null;
+        }
+      });
+      showToast('Pakaian dihapus dari lemari.', 'info');
+      renderCloset();
+      renderDashboardStats();
+    }
+
+    // ---------------------------------------------------------
+    // Padu Padan Outfit (Manual Mix & Match - Tanpa AI)
+    // ---------------------------------------------------------
+    function selectActivity(activity) {
+      selectedActivity = activity;
+      document.getElementById('toggle-activity-label').textContent = activity;
+      document.getElementById('preview-activity-badge').textContent = activity;
+
+      document.querySelectorAll('.activity-card').forEach(card => {
+        const isSelected = card.dataset.activity === activity;
+        card.className = isSelected
+          ? 'activity-card p-4 rounded-2xl border-2 border-mocha bg-mocha/10 transition text-center flex flex-col items-center gap-1.5 shadow-sm'
+          : 'activity-card p-4 rounded-2xl border-2 border-espresso/10 bg-cream/50 hover:border-mocha/50 transition text-center flex flex-col items-center gap-1.5';
+      });
+
+      renderMixMatchTabs();
+      renderMixMatchCatalog();
+    }
+
+    function renderMixMatchTabs() {
+      const tabsEl = document.getElementById('mixmatch-category-tabs');
+      tabsEl.innerHTML = MIXMATCH_SLOTS.map(cat => {
+        const active = cat === mixMatchCategory;
+        return `<button type="button" onclick="setMixMatchCategory('${cat}')" class="px-4 py-2 rounded-2xl text-xs font-semibold whitespace-nowrap transition ${
+          active ? 'bg-mocha text-white shadow-sm' : 'bg-cream text-espresso-muted hover:bg-cream-dark'
+        }">${cat}</button>`;
+      }).join('');
+    }
+
+    function setMixMatchCategory(cat) {
+      mixMatchCategory = cat;
+      renderMixMatchTabs();
+      renderMixMatchCatalog();
+    }
+
+    function renderMixMatchCatalog() {
+      const clothes = getUserClothes();
+      const filterByActivity = document.getElementById('filter-by-activity-toggle').checked;
+
+      const filtered = clothes.filter(item => {
+        const matchCat = item.category === mixMatchCategory;
+        const matchAct = !filterByActivity || (item.activities || []).includes(selectedActivity);
+        return matchCat && matchAct;
+      });
+
+      const grid = document.getElementById('mixmatch-catalog-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-cream rounded-2xl p-6 text-center">
+            <p class="text-xs text-espresso-muted mb-3">
+              Tidak ada pakaian kategori <strong>${mixMatchCategory}</strong>${filterByActivity ? ` untuk aktivitas <strong>${selectedActivity}</strong>` : ''}.
+            </p>
+            <button type="button" onclick="navigate('add-clothes')" class="px-4 py-2 rounded-xl bg-mocha text-white text-xs font-semibold">
+              + Tambah Pakaian
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const isPicked = selectedOutfitSlots[item.category] && selectedOutfitSlots[item.category].id === item.id;
+        return `
+          <button type="button" onclick="pickItemForOutfit('${item.id}')"
+            class="text-left rounded-2xl overflow-hidden border-2 transition ${isPicked ? 'border-mocha ring-2 ring-mocha/20 bg-mocha/5' : 'border-espresso/5 bg-cream/60 hover:border-mocha/40'}">
+            <div class="aspect-square flex items-center justify-center relative overflow-hidden">
+              ${item.image
+                ? `<img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover" />`
+                : `<div class="w-full h-full flex items-center justify-center text-white text-3xl" style="background-color: ${item.bg || '#8C6345'}">
+                     <i class="fa-solid ${item.icon || 'fa-shirt'}"></i>
+                   </div>`
+              }
+              ${isPicked ? `<span class="absolute top-2 right-2 w-6 h-6 rounded-full bg-mocha text-white flex items-center justify-center text-[10px] shadow-sm"><i class="fa-solid fa-check"></i></span>` : ''}
+            </div>
+            <div class="p-2.5">
+              <div class="text-xs font-bold text-espresso truncate">${item.name}</div>
+              <div class="text-[10px] text-espresso-muted truncate">${item.color}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function pickItemForOutfit(itemId) {
+      const item = getUserClothes().find(c => c.id === itemId);
+      if (!item) return;
+
+      // Toggle pilihan: jika sudah terpilih, lepas
+      if (selectedOutfitSlots[item.category] && selectedOutfitSlots[item.category].id === item.id) {
+        selectedOutfitSlots[item.category] = null;
+      } else {
+        selectedOutfitSlots[item.category] = item;
+      }
+
+      renderMixMatchCatalog();
+      renderMixMatchSlots();
+    }
+
+    function clearSlot(slotName) {
+      selectedOutfitSlots[slotName] = null;
+      renderMixMatchCatalog();
+      renderMixMatchSlots();
+    }
+
+    function resetMixMatch(silent = false) {
+      MIXMATCH_SLOTS.forEach(s => { selectedOutfitSlots[s] = null; });
+      if (!silent) {
+        renderMixMatchCatalog();
+        renderMixMatchSlots();
+        showToast('Pilihan outfit direset.', 'info');
+      }
+    }
+
+    function renderMixMatchSlots() {
+      const slotsEl = document.getElementById('mixmatch-slots');
+      slotsEl.innerHTML = MIXMATCH_SLOTS.map(slot => {
+        const item = selectedOutfitSlots[slot];
+        const isOptional = slot === 'Outer' || slot === 'Sepatu' || slot === 'Aksesoris';
+        if (!item) {
+          return `
+            <button type="button" onclick="setMixMatchCategory('${slot}')"
+              class="w-full p-3 rounded-2xl border border-dashed border-espresso/20 bg-cream/40 hover:border-mocha/50 transition flex items-center justify-between text-left">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white text-espresso-muted flex items-center justify-center text-sm shadow-sm">
+                  <i class="fa-solid fa-plus"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-bold text-espresso">${slot}</div>
+                  <div class="text-[11px] text-espresso-muted">${isOptional ? 'Opsional — klik untuk memilih' : 'Klik untuk memilih'}</div>
+                </div>
+              </div>
+            </button>
+          `;
+        }
+
+        return `
+          <div class="p-2.5 rounded-2xl border border-mocha/30 bg-cream flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl overflow-hidden flex items-center justify-center text-white text-base shrink-0" style="background-color: ${item.bg || '#8C6345'}">
+                ${item.image
+                  ? `<img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover" />`
+                  : `<i class="fa-solid ${item.icon || 'fa-shirt'}"></i>`
+                }
+              </div>
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold uppercase text-mocha">${slot}</div>
+                <div class="text-xs font-bold text-espresso truncate">${item.name}</div>
+              </div>
+            </div>
+            <button type="button" onclick="clearSlot('${slot}')" title="Lepas item"
+              class="w-7 h-7 rounded-lg bg-white text-espresso-muted hover:text-red-500 flex items-center justify-center text-xs shrink-0 transition">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openSaveOutfitModal() {
+      const pickedItems = MIXMATCH_SLOTS.map(s => selectedOutfitSlots[s]).filter(Boolean);
+      if (pickedItems.length === 0) {
+        showToast('Pilih minimal 1 pakaian terlebih dahulu untuk disimpan.', 'error');
+        return;
+      }
+      document.getElementById('modal-outfit-activity').textContent = selectedActivity;
+      document.getElementById('outfit-name-input').value = `Outfit ${selectedActivity}`;
+      const modal = document.getElementById('modal-save-outfit');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSaveOutfitModal() {
+      const modal = document.getElementById('modal-save-outfit');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmSaveOutfit(event) {
+      event.preventDefault();
+      const outfitName = document.getElementById('outfit-name-input').value.trim();
+      const pickedItems = MIXMATCH_SLOTS.map(s => selectedOutfitSlots[s]).filter(Boolean);
+
+      const newFav = {
+        id: 'fav-' + Date.now(),
+        title: outfitName,
+        activity: selectedActivity,
+        items: pickedItems,
+        createdAt: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
+      };
+
+      const favorites = getUserFavorites();
+      favorites.unshift(newFav);
+      setUserFavorites(favorites);
+      renderDashboardStats();
+
+      closeSaveOutfitModal();
+      const modal = document.getElementById('modal-favorite-saved');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeFavoriteModalAndNavigate(targetView) {
+      const modal = document.getElementById('modal-favorite-saved');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      navigate(targetView);
+    }
+
+    // ---------------------------------------------------------
+    // My Favorites
+    // ---------------------------------------------------------
+    function renderFavorites() {
+      const favorites = getUserFavorites();
+      const emptyEl = document.getElementById('favorites-empty');
+      const gridEl = document.getElementById('favorites-grid');
+
+      if (favorites.length === 0) {
+        emptyEl.classList.remove('hidden');
+        gridEl.innerHTML = '';
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      gridEl.innerHTML = favorites.map(fav => `
+        <div class="bg-white rounded-3xl p-5 shadow-card border border-espresso/5 flex flex-col gap-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-mocha/15 text-mocha text-[11px] font-bold mb-1">${fav.activity}</span>
+              <h4 class="font-bold text-base text-espresso">${fav.title}</h4>
+              <p class="text-[11px] text-espresso-muted mt-0.5">Disimpan pada ${fav.createdAt || '-'}</p>
+            </div>
+            <button onclick="deleteFavorite('${fav.id}')" title="Hapus dari favorit"
+              class="w-9 h-9 rounded-xl bg-red-50 text-red-500 hover:bg-red-500 hover:text-white flex items-center justify-center text-xs transition shrink-0">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+          <div class="flex items-center gap-2 overflow-x-auto pb-1">
+            ${fav.items.map(item => `
+              <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-cream border border-espresso/5 shrink-0">
+                <div class="w-7 h-7 rounded-lg overflow-hidden flex items-center justify-center text-white text-xs" style="background-color: ${item.bg || '#8C6345'}">
+                  ${item.image
+                    ? `<img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover" />`
+                    : `<i class="fa-solid ${item.icon || 'fa-shirt'}"></i>`
+                  }
+                </div>
+                <span class="text-xs font-medium text-espresso">${item.name}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function deleteFavorite(id) {
+      const updated = getUserFavorites().filter(f => f.id !== id);
+      setUserFavorites(updated);
+      showToast('Outfit dihapus dari My Favorites.', 'info');
+      renderFavorites();
+      renderDashboardStats();
+    }
+
+    // ---------------------------------------------------------
+    // My Profile
+    // ---------------------------------------------------------
+    function handleUpdateProfile(event) {
+      event.preventDefault();
+      const session = getCurrentUser();
+      if (!session) return;
+
+      const newName = document.getElementById('profile-name').value.trim();
+      const newEmail = document.getElementById('profile-email').value.trim().toLowerCase();
+      const oldEmail = session.email;
+
+      const users = loadJSON(STORAGE_KEYS.USERS, []);
+      const idx = users.findIndex(u => u.email.toLowerCase() === oldEmail.toLowerCase());
+      if (idx !== -1) {
+        users[idx].name = newName;
+        users[idx].email = newEmail;
+        saveJSON(STORAGE_KEYS.USERS, users);
+      }
+
+      if (newEmail !== oldEmail) {
+        const allClothes = loadJSON(STORAGE_KEYS.CLOTHES, {});
+        allClothes[newEmail] = allClothes[oldEmail] || [];
+        delete allClothes[oldEmail];
+        saveJSON(STORAGE_KEYS.CLOTHES, allClothes);
+
+        const allFavs = loadJSON(STORAGE_KEYS.FAVORITES, {});
+        allFavs[newEmail] = allFavs[oldEmail] || [];
+        delete allFavs[oldEmail];
+        saveJSON(STORAGE_KEYS.FAVORITES, allFavs);
+      }
+
+      saveJSON(STORAGE_KEYS.SESSION, { ...session, name: newName, email: newEmail });
+      updateUserInfoDisplays();
+      showToast('Perubahan profil berhasil disimpan!');
+    }
+
+    // ---------------------------------------------------------
+    // Init
+    // ---------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      ensureDemoUser();
+      const session = getCurrentUser();
+      navigate(session ? 'dashboard' : 'welcome');
+    });
+  </script>
+</body>
+</html>
